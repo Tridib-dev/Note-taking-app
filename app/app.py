@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Depends, UploadFile, File, status
+from fastapi import FastAPI, HTTPException, Depends, UploadFile, File, status, Request
 import uuid
 from app.schema import Note_create
 from datetime import datetime
@@ -6,7 +6,7 @@ from app.models import Notemodel
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.imagekit import imagekit
-from users.controller import register, login
+from users.controller import register, login, is_authenticated
 from users.user_schema import Userschema, UserResponseSchema, UserLoginSchema
 
 
@@ -152,3 +152,8 @@ def user_register(body: Userschema, db: Session = Depends(get_db)):
 @app.post("/login", status_code=status.HTTP_200_OK)
 def user_login(body: UserLoginSchema, db: Session = Depends(get_db)):
     return login(db, body)
+
+
+@app.get("/is-auth")
+def is_auth(request: Request, db: Session = Depends(get_db)):
+    return is_authenticated(request, db)
