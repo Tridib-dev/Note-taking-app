@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Depends, UploadFile, File
+from fastapi import FastAPI, HTTPException, Depends, UploadFile, File, status
 import uuid
 from app.schema import Note_create
 from datetime import datetime
@@ -6,6 +6,9 @@ from app.models import Notemodel
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.imagekit import imagekit
+from users.controller import register, login
+from users.user_schema import Userschema, UserResponseSchema, UserLoginSchema
+
 
 app = FastAPI()
 
@@ -136,3 +139,16 @@ async def upload_image(
     except Exception as e:
         print(e)
         raise HTTPException(status_code=422, detail=str(e))
+
+
+#  Users:
+@app.post(
+    "/register", response_model=UserResponseSchema, status_code=status.HTTP_201_CREATED
+)
+def user_register(body: Userschema, db: Session = Depends(get_db)):
+    return register(body, db)
+
+
+@app.post("/login", status_code=status.HTTP_200_OK)
+def user_login(body: UserLoginSchema, db: Session = Depends(get_db)):
+    return login(db, body)
