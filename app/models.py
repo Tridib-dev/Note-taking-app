@@ -1,7 +1,9 @@
-from sqlalchemy import DateTime, Integer, String, Column, UUID
+from sqlalchemy import DateTime, Integer, String, Column, UUID, ForeignKey
 from app.database import Base, engine
 from datetime import datetime
 import uuid
+from users.models import Usermodel
+from sqlalchemy.orm import relationship
 
 
 class Notemodel(Base):
@@ -16,5 +18,4 @@ class Notemodel(Base):
     video_url = Column(String, default=None, nullable=True)
     doc_url = Column(String, default=None, nullable=True)
 
-
-Base.metadata.create_all(engine)
+    user_id = Column(UUID, ForeignKey("users.id", ondelete="CASCADE"))

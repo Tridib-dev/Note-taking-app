@@ -1,8 +1,12 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
 
 
-DB_URL = "postgresql+psycopg2://postgres:1234567890@localhost:5432/notesdb"
+DB_URL = os.environ.get("DB_URL")
 engine = create_engine(DB_URL, echo=True)
 Base = declarative_base()
 session = sessionmaker(bind=engine, autoflush=False, autocommit=False)

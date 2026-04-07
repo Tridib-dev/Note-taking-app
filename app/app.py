@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException, Depends, UploadFile, File, status, Request
 import uuid
-from app.schema import Note_create
+from app.schema import Note_create, Note_responseSchema
 from datetime import datetime
 from app.models import Notemodel
 from sqlalchemy.orm import Session
@@ -8,19 +8,27 @@ from app.database import get_db
 from app.imagekit import imagekit
 from users.controller import register, login, is_authenticated
 from users.user_schema import Userschema, UserResponseSchema, UserLoginSchema
+from users.models import Usermodel
+from users.helpers import is_authenticated
 
 
 app = FastAPI()
 
 
-@app.get("/")
-async def get_notesdb(db: Session = Depends(get_db)):
+@app.get("/", response_model=Note_responseSchema)
+async def get_notesdb(
+    db: Session = Depends(get_db), user: Usermodel = Depends(is_authenticated)
+):
     notes = db.query(Notemodel).all()
     return {"notes": notes}
 
 
-@app.get("/notes/{id}")
-async def note_by_heads(id: uuid.UUID, db: Session = Depends(get_db)):
+@app.get("/notes/{id}", response_model=Note_responseSchema)
+async def note_by_heads(
+    id: uuid.UUID,
+    db: Session = Depends(get_db),
+    user: Usermodel = Depends(is_authenticated),
+):
     result = await db.query(Notemodel).filter(Notemodel.id == id).all()
     if not result:
         raise HTTPException(status_code=404, detail="No note found")
@@ -28,7 +36,11 @@ async def note_by_heads(id: uuid.UUID, db: Session = Depends(get_db)):
 
 
 @app.post("/notes")
-async def create_note(new_note: Note_create, db: Session = Depends(get_db)):
+async def create_note(
+    new_note: Note_create,
+    db: Session = Depends(get_db),
+    user: Usermodel = Depends(is_authenticated),
+):
     try:
         note = Notemodel(**new_note.model_dump())
         db.add(note)
@@ -55,7 +67,7 @@ async def delete_note_by_id(id: uuid.UUID, db: Session = Depends(get_db)):
         raise HTTPException(status_code=422, detail="Note cant be deleted")
 
 
-@app.put("/note/{id}")
+@app.put("/note/{id}", response_model=Note_responseSchema)
 async def update_note(
     id: uuid.UUID, new_note: Note_create, db: Session = Depends(get_db)
 ):
@@ -81,7 +93,10 @@ async def update_note(
 
 @app.post("/notes/{id}/upload")
 async def upload_image(
-    id: uuid.UUID, file: UploadFile = File(...), db: Session = Depends(get_db)
+    id: uuid.UUID,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    user: Usermodel = Depends(is_authenticated),
 ):
     try:
         if not file.content_type.startswith(
@@ -154,6 +169,6 @@ def user_login(body: UserLoginSchema, db: Session = Depends(get_db)):
     return login(db, body)
 
 
-@app.get("/is-auth")
+@app.get("/is-auth", response_model=UserResponseSchema)
 def is_auth(request: Request, db: Session = Depends(get_db)):
     return is_authenticated(request, db)
