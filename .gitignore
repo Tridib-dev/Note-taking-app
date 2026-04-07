@@ -1,13 +1,28 @@
-app/__pycache__/
-users/__pycache__/
+# Python
+__pycache__/
 *.pyc
 *.pyo
 *.pyd
-*.db
-*.sqlite3
-*.log
-*.env
-*.venv
+*.egg-info/
+dist/
+build/
+
+# Environment
+.env
+.venv/
 venv/
 env/
-.gitignore/
+
+# Database
+*.db
+*.sqlite3
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Alembic
+migrations/versions/*.pyc

@@ -13,12 +13,16 @@ from users.models import Usermodel
 
 
 def get_notes(db: Session, user: Usermodel):
-    notes = db.query(Notemodel).all()
+    notes = db.query(Notemodel).filter(user.id == Notemodel.user_id).all()
     return notes
 
 
 async def get_note_id(id: uuid.UUID, db: Session, user: Usermodel):
-    result = await db.query(Notemodel).filter(Notemodel.id == id).all()
+    result = (
+        db.query(Notemodel)
+        .filter(Notemodel.id == id, user.id == Notemodel.user_id)
+        .first()
+    )
     if not result:
         raise HTTPException(status_code=404, detail="No note found")
     return result
@@ -26,7 +30,7 @@ async def get_note_id(id: uuid.UUID, db: Session, user: Usermodel):
 
 async def create_notes(new_note: Note_create, db: Session, user: Usermodel):
     try:
-        note = Notemodel(**new_note.model_dump())
+        note = Notemodel(**new_note.model_dump(), user_id=user.id)
         db.add(note)
         db.commit()
         db.refresh(note)
@@ -37,7 +41,12 @@ async def create_notes(new_note: Note_create, db: Session, user: Usermodel):
 
 async def del_note(id: uuid.UUID, db: Session, user: Usermodel):
     try:
-        note = db.query(Notemodel).filter(Notemodel.id == id).first()
+        note = (
+            db.query(Notemodel)
+            .filter(Notemodel.id == id, user.id == Notemodel.user_id)
+            .first()
+        )
+
         if not note:
             raise HTTPException(status_code=404, detail="Note not found")
         db.delete(note)
@@ -49,7 +58,11 @@ async def del_note(id: uuid.UUID, db: Session, user: Usermodel):
 
 async def update_notes(id, new_note: Note_create, db: Session, user: Usermodel):
     try:
-        result = db.query(Notemodel).filter(Notemodel.id == id).first()
+        result = (
+            db.query(Notemodel)
+            .filter(Notemodel.id == id, user.id == Notemodel.user_id)
+            .first()
+        )
         if not result:
             raise HTTPException(status_code=404, detail="Note not found")
         result.title = new_note.title
@@ -83,7 +96,11 @@ async def upload(id: uuid.UUID, file: UploadFile, db: Session, user: Usermodel):
 
         if size > MAX_SIZE:
             raise HTTPException(status_code=400, detail="File too large")
-        note = db.query(Notemodel).filter(Notemodel.id == id).first()
+        note = (
+            db.query(Notemodel)
+            .filter(Notemodel.id == id, user.id == Notemodel.user_id)
+            .first()
+        )
         if not note:
             raise HTTPException(status_code=404, detail="Note not found")
         try:

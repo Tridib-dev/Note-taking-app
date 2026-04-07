@@ -45,7 +45,7 @@ def register(body: Userschema, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(new_user)
 
-    return {"detail": "Registered successfully"}
+    return new_user
 
 
 def login(body: UserLoginSchema, db: Session = Depends(get_db)):
@@ -60,9 +60,10 @@ def login(body: UserLoginSchema, db: Session = Depends(get_db)):
     ):
         raise HTTPException(status_code=status, detail="Wrong Password")
 
-    token_exp_time = datetime.now() + timedelta(
-        minutes=int(os.environ.get("ACCESS_TOKEN_EXPIRE_MINUTES"))
-    )
+    token_exp_time = (
+        datetime.now()
+        + timedelta(minutes=int(os.environ.get("ACCESS_TOKEN_EXPIRE_MINUTES")))
+    ).timestamp()
 
     token = jwt.encode(
         {"_id": str(user.id), "_exp": token_exp_time},

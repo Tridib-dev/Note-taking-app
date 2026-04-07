@@ -9,7 +9,7 @@ import uuid
 from app.schema import Note_create, Note_responseSchema
 from sqlalchemy.orm import Session
 from app.database import get_db
-from users.controller import is_authenticated
+from users.helpers import is_authenticated
 from users.models import Usermodel
 from app.controller import (
     get_notes,
@@ -24,7 +24,7 @@ note_routers = APIRouter(prefix="/notes")
 
 
 @note_routers.get(
-    "/", response_model=Note_responseSchema, status_code=status.HTTP_200_OK
+    "/", response_model=list[Note_responseSchema], status_code=status.HTTP_200_OK
 )
 async def get_notesdb(
     db: Session = Depends(get_db), user: Usermodel = Depends(is_authenticated)
@@ -40,7 +40,7 @@ async def note_by_heads(
     db: Session = Depends(get_db),
     user: Usermodel = Depends(is_authenticated),
 ):
-    return get_note_id(id, db, user)
+    return await get_note_id(id, db, user)
 
 
 @note_routers.post(
@@ -51,22 +51,22 @@ async def create_note(
     db: Session = Depends(get_db),
     user: Usermodel = Depends(is_authenticated),
 ):
-    return create_notes(new_note, db, user)
+    return await create_notes(new_note, db, user)
 
 
 @note_routers.delete(
-    "/{id}", response_model=Note_responseSchema, status_code=status.HTTP_200_OK
+    "/delete/{id}", response_model=Note_responseSchema, status_code=status.HTTP_200_OK
 )
 async def delete_note_by_id(
     id: uuid.UUID,
     db: Session = Depends(get_db),
     user: Usermodel = Depends(is_authenticated),
 ):
-    return del_note(id, db, user)
+    return await del_note(id, db, user)
 
 
 @note_routers.put(
-    "/{id}", response_model=Note_responseSchema, status_code=status.HTTP_200_OK
+    "/update/{id}", response_model=Note_responseSchema, status_code=status.HTTP_200_OK
 )
 async def update_note(
     id: uuid.UUID,
@@ -74,11 +74,11 @@ async def update_note(
     db: Session = Depends(get_db),
     user: Usermodel = Depends(is_authenticated),
 ):
-    return update_notes(id, new_note, db, user)
+    return await update_notes(id, new_note, db, user)
 
 
 @note_routers.post(
-    "/{id}/upload",
+    "/upload/{id}",
     response_model=Note_responseSchema,
     status_code=status.HTTP_200_OK,
 )
@@ -88,4 +88,4 @@ async def upload_image(
     db: Session = Depends(get_db),
     user: Usermodel = Depends(is_authenticated),
 ):
-    return upload(id, file, db, user)
+    return await upload(id, file, db, user)

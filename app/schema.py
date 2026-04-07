@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+import uuid
 
 
 class Note_create(BaseModel):
@@ -8,6 +9,7 @@ class Note_create(BaseModel):
 
 
 class Note_responseSchema(BaseModel):
+    id: uuid.UUID
     title: str
     description: str
     priority: int
