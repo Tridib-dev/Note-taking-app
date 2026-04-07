@@ -33,7 +33,7 @@ async def get_notesdb(
 
 
 @note_routers.get(
-    "/notes/{id}", response_model=Note_responseSchema, status_code=status.HTTP_200_OK
+    "/{id}", response_model=Note_responseSchema, status_code=status.HTTP_200_OK
 )
 async def note_by_heads(
     id: uuid.UUID,
@@ -44,18 +44,18 @@ async def note_by_heads(
 
 
 @note_routers.post(
-    "/notes", response_model=Note_responseSchema, status_code=status.HTTP_200_OK
+    "/new", response_model=Note_responseSchema, status_code=status.HTTP_200_OK
 )
 async def create_note(
     new_note: Note_create,
     db: Session = Depends(get_db),
     user: Usermodel = Depends(is_authenticated),
 ):
-    return create_notes(id, db, user)
+    return create_notes(new_note, db, user)
 
 
 @note_routers.delete(
-    "/notes/{id}", response_model=Note_responseSchema, status_code=status.HTTP_200_OK
+    "/{id}", response_model=Note_responseSchema, status_code=status.HTTP_200_OK
 )
 async def delete_note_by_id(
     id: uuid.UUID,
@@ -66,7 +66,7 @@ async def delete_note_by_id(
 
 
 @note_routers.put(
-    "/note/{id}", response_model=Note_responseSchema, status_code=status.HTTP_200_OK
+    "/{id}", response_model=Note_responseSchema, status_code=status.HTTP_200_OK
 )
 async def update_note(
     id: uuid.UUID,
@@ -78,7 +78,7 @@ async def update_note(
 
 
 @note_routers.post(
-    "/notes/{id}/upload",
+    "/{id}/upload",
     response_model=Note_responseSchema,
     status_code=status.HTTP_200_OK,
 )
