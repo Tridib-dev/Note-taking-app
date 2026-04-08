@@ -16,3 +16,5 @@ class Note_responseSchema(BaseModel):
     img_url: str | None = None
     video_url: str | None = None
     doc_url: str | None = None
+    bookmark: bool | None = False
+    mark_as_read: bool | None = False

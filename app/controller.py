@@ -30,7 +30,9 @@ async def get_note_id(id: uuid.UUID, db: Session, user: Usermodel):
 
 async def create_notes(new_note: Note_create, db: Session, user: Usermodel):
     try:
-        note = Notemodel(**new_note.model_dump(), user_id=user.id)
+        note = Notemodel(
+            **new_note.model_dump(), user_id=user.id, bookmark=False, mark_as_read=False
+        )
         db.add(note)
         db.commit()
         db.refresh(note)
@@ -68,7 +70,7 @@ async def update_notes(id, new_note: Note_create, db: Session, user: Usermodel):
         result.title = new_note.title
         result.description = new_note.description
         result.priority = new_note.priority
-        result.updated_at = datetime.now()
+        result.updated_at = datetime.now().timestamp()
         db.commit()
         db.refresh(result)
         return result
@@ -135,4 +137,39 @@ async def upload(id: uuid.UUID, file: UploadFile, db: Session, user: Usermodel):
         raise
     except Exception as e:
         print(e)
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+async def bookmark(id: uuid.UUID, db: Session, user: Usermodel):
+    try:
+        result = (
+            db.query(Notemodel)
+            .filter(Notemodel.id == id, Notemodel.user_id == user.id)
+            .first()
+        )
+        if not result:
+            raise HTTPException(404, detail="Note not found")
+        result.bookmark = not result.bookmark
+        db.commit()
+        db.refresh(result)
+        return result
+
+    except Exception as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+async def mark_as_read(id: uuid.UUID, db: Session, user: Usermodel):
+    try:
+        result = (
+            db.query(Notemodel)
+            .filter(Notemodel.id == id, Notemodel.user_id == user.id)
+            .first()
+        )
+        if not result:
+            raise HTTPException(404, detail="Note not found")
+        result.mark_as_read = not result.mark_as_read
+        db.commit()
+        db.refresh(result)
+        return result
+    except Exception as e:
         raise HTTPException(status_code=422, detail=str(e))

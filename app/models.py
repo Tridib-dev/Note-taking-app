@@ -1,9 +1,7 @@
-from sqlalchemy import DateTime, Integer, String, Column, UUID, ForeignKey
-from app.database import Base, engine
+from sqlalchemy import DateTime, Integer, String, Column, UUID, ForeignKey, Boolean
+from app.database import Base
 from datetime import datetime
 import uuid
-from users.models import Usermodel
-from sqlalchemy.orm import relationship
 
 
 class Notemodel(Base):
@@ -17,5 +15,7 @@ class Notemodel(Base):
     img_url = Column(String, default=None, nullable=True)
     video_url = Column(String, default=None, nullable=True)
     doc_url = Column(String, default=None, nullable=True)
+    bookmark = Column(Boolean, default=False, nullable=False)
+    mark_as_read = Column(Boolean, default=False, nullable=False)
 
     user_id = Column(UUID, ForeignKey("users.id", ondelete="CASCADE"))

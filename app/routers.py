@@ -18,6 +18,8 @@ from app.controller import (
     del_note,
     update_notes,
     upload,
+    bookmark,
+    mark_as_read,
 )
 
 note_routers = APIRouter(prefix="/notes")
@@ -89,3 +91,27 @@ async def upload_image(
     user: Usermodel = Depends(is_authenticated),
 ):
     return await upload(id, file, db, user)
+
+
+@note_routers.put(
+    "/bookmark/{id}", response_model=Note_responseSchema, status_code=status.HTTP_200_OK
+)
+async def update_bookmark(
+    id: uuid.UUID,
+    db: Session = Depends(get_db),
+    user: Usermodel = Depends(is_authenticated),
+):
+    return bookmark(id, db, user)
+
+
+@note_routers.put(
+    "/mark_as_read/{id}",
+    response_model=Note_responseSchema,
+    status_code=status.HTTP_200_OK,
+)
+async def update_MarkAsRead(
+    id: uuid.UUID,
+    db: Session = Depends(get_db),
+    user: Usermodel = Depends(is_authenticated),
+):
+    return mark_as_read(id, db, user)
